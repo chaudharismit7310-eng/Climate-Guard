@@ -26,18 +26,22 @@ def database_path(root: Path) -> Path:
 def initialise(path: Path) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     with sqlite3.connect(path) as connection:
-        connection.execute("""CREATE TABLE IF NOT EXISTS alert_subscriptions (
+        connection.execute(
+            """CREATE TABLE IF NOT EXISTS alert_subscriptions (
             id INTEGER PRIMARY KEY AUTOINCREMENT, email TEXT NOT NULL, city TEXT NOT NULL,
             minimum_risk TEXT NOT NULL, language TEXT NOT NULL, token TEXT UNIQUE NOT NULL,
             confirmed INTEGER NOT NULL DEFAULT 0, active INTEGER NOT NULL DEFAULT 1,
             created_at TEXT NOT NULL, confirmed_at TEXT
-        )""")
-        connection.execute("""CREATE TABLE IF NOT EXISTS alert_deliveries (
+        )"""
+        )
+        connection.execute(
+            """CREATE TABLE IF NOT EXISTS alert_deliveries (
             id INTEGER PRIMARY KEY AUTOINCREMENT, subscription_id INTEGER NOT NULL,
             forecast_date TEXT NOT NULL, risk_level TEXT NOT NULL, status TEXT NOT NULL,
             attempts INTEGER NOT NULL DEFAULT 1, error TEXT, created_at TEXT NOT NULL,
             UNIQUE(subscription_id, forecast_date, risk_level, status)
-        )""")
+        )"""
+        )
 
 
 def valid_email(value: str) -> bool:

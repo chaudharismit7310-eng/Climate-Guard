@@ -20,7 +20,8 @@ def initialise(path: Path) -> None:
             # The first local prototype de-duplicated forecasts. Preserve its
             # rows while upgrading to append-only event storage.
             connection.execute("ALTER TABLE live_predictions RENAME TO live_predictions_legacy")
-        connection.execute("""
+        connection.execute(
+            """
             CREATE TABLE IF NOT EXISTS live_predictions (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
                 city TEXT NOT NULL, forecast_date TEXT NOT NULL, forecast_horizon INTEGER NOT NULL,
@@ -28,9 +29,11 @@ def initialise(path: Path) -> None:
                 model_version TEXT NOT NULL, generated_at TEXT NOT NULL,
                 observed_tmax REAL, observed_heat_signal INTEGER
             )
-        """)
+        """
+        )
         if columns and "id" not in columns:
-            connection.execute("""
+            connection.execute(
+                """
                 INSERT INTO live_predictions(
                     city, forecast_date, forecast_horizon, probability, prediction,
                     risk_level, model_version, generated_at, observed_tmax, observed_heat_signal
@@ -38,7 +41,8 @@ def initialise(path: Path) -> None:
                 SELECT city, forecast_date, forecast_horizon, probability, prediction,
                     risk_level, model_version, generated_at, observed_tmax, observed_heat_signal
                 FROM live_predictions_legacy
-            """)
+            """
+            )
             connection.execute("DROP TABLE live_predictions_legacy")
 
 
